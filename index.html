@@ -74,6 +74,14 @@
       cursor: grabbing;
     }
 
+    /* Active Dragging Hand Glow Feedback */
+    .hand-active-hour {
+      filter: drop-shadow(0 0 8px rgba(244, 63, 94, 0.85));
+    }
+    .hand-active-minute {
+      filter: drop-shadow(0 0 8px rgba(37, 99, 235, 0.85));
+    }
+
     /* Device Layout Modes: iPhone vs iPad (Single-Screen 100dvh Zero-Scroll) */
     body.ipad-mode .main-workspace {
       display: grid;
@@ -97,7 +105,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-evenly;
-      gap: 0.25rem;
+      gap: 0.2rem;
     }
     body.iphone-mode .clock-stage {
       width: 100%;
@@ -107,12 +115,12 @@
       max-width: 24rem;
     }
     body.iphone-mode .clock-wrapper {
-      width: min(31dvh, 58vw, 240px);
-      height: min(31dvh, 58vw, 240px);
+      width: min(30dvh, 56vw, 232px);
+      height: min(30dvh, 56vw, 232px);
     }
     body.iphone-mode .story-card-box {
-      padding: 0.55rem 0.7rem;
-      gap: 0.35rem;
+      padding: 0.5rem 0.65rem;
+      gap: 0.3rem;
     }
 
     @media (max-width: 680px) {
@@ -121,11 +129,11 @@
         flex-direction: column;
         align-items: center;
         justify-content: space-evenly;
-        gap: 0.25rem;
+        gap: 0.2rem;
       }
       body.ipad-mode .clock-wrapper {
-        width: min(31dvh, 58vw, 240px);
-        height: min(31dvh, 58vw, 240px);
+        width: min(30dvh, 56vw, 232px);
+        height: min(30dvh, 56vw, 232px);
       }
       body.ipad-mode .control-panel {
         width: 100%;
@@ -272,7 +280,7 @@
 
     <!-- LEFT / TOP COLUMN: Interactive Analog Clock + Digital Clock & AM/PM Pill -->
     <section class="clock-stage relative flex flex-col items-center justify-center min-h-0">
-      <!-- Floating Star Score Pill Positioned Slightly Lower at Top-Right of Clock Stage -->
+      <!-- Floating Star Score Pill -->
       <div class="absolute top-9 sm:top-11 right-1 sm:right-2 z-20 flex items-center gap-1 bg-white/95 backdrop-blur-md px-2.5 py-0.5 sm:py-1 rounded-full shadow-md border-2 border-amber-300">
         <span class="text-xs sm:text-sm">⭐</span>
         <span id="star-count" class="font-display font-bold text-amber-700 text-xs sm:text-sm">0</span>
@@ -291,7 +299,7 @@
         </span>
       </div>
 
-      <!-- Responsive SVG Analog Clock with Transparent See-Through Pointer Tips -->
+      <!-- Responsive SVG Analog Clock -->
       <div class="clock-wrapper relative aspect-square clock-touch-area drop-shadow-xl shrink-0">
         <svg id="clock-svg" viewBox="0 0 400 400" class="w-full h-full overflow-visible">
           <defs>
@@ -319,29 +327,31 @@
 
           <!-- Half-Past Pizza Visual Fraction Overlay -->
           <g id="pizza-visual-layer" class="opacity-0 transition-opacity duration-500 pointer-events-none">
-            <path d="M 200 200 L 200 24 A 176 176 0 0 1 200 376 Z" fill="#FDE047" opacity="0.45"/>
-            <path d="M 200 24 A 176 176 0 0 1 200 376" fill="none" stroke="#F97316" stroke-width="8" stroke-dasharray="12 6" opacity="0.7"/>
-            <circle cx="265" cy="115" r="11" fill="#EF4444" opacity="0.5"/>
-            <circle cx="295" cy="185" r="11" fill="#EF4444" opacity="0.5"/>
-            <circle cx="285" cy="255" r="11" fill="#EF4444" opacity="0.5"/>
-            <circle cx="245" cy="315" r="11" fill="#EF4444" opacity="0.5"/>
-            <line x1="200" y1="22" x2="200" y2="378" stroke="#EA580C" stroke-width="3" stroke-dasharray="8 6" opacity="0.75"/>
+            <path d="M 200 200 L 200 24 A 176 176 0 0 1 200 376 Z" fill="#FDE047" opacity="0.4"/>
+            <path d="M 200 24 A 176 176 0 0 1 200 376" fill="none" stroke="#F97316" stroke-width="8" stroke-dasharray="12 6" opacity="0.65"/>
+            <circle cx="265" cy="115" r="10" fill="#EF4444" opacity="0.42"/>
+            <circle cx="295" cy="185" r="10" fill="#EF4444" opacity="0.42"/>
+            <circle cx="285" cy="255" r="10" fill="#EF4444" opacity="0.42"/>
+            <circle cx="245" cy="315" r="10" fill="#EF4444" opacity="0.42"/>
+            <line x1="200" y1="22" x2="200" y2="378" stroke="#EA580C" stroke-width="3" stroke-dasharray="8 6" opacity="0.7"/>
           </g>
 
-          <!-- 60 Minute Ticks, 00-55 Outer Ring & 1-12 Hour Numbers -->
+          <!-- ECE Enhancement #1: "Hour Zone" (Toby's House) 30-Degree Sector Highlight -->
+          <g id="hour-zone-layer" class="opacity-0 transition-opacity duration-300 pointer-events-none">
+            <path id="hour-zone-path" d="" fill="rgba(244, 63, 94, 0.16)" stroke="#F43F5E" stroke-width="2.5" stroke-dasharray="6 4"/>
+          </g>
+
+          <!-- 60 Minute Ticks, Low-Clutter 00/30 Badges & 1-12 Hour Numbers -->
           <g id="clock-markings"></g>
 
           <!-- Vygotsky Scaffolding Target Hint Rings -->
           <g id="scaffold-hints" class="pointer-events-none"></g>
 
-          <!-- Long Blue Rabbit Minute Hand ("Bella the Bunny" with Crystal-Clear Transparent Oval Lens Tip) -->
-          <g id="minute-hand-group" style="transform-origin: 200px 200px;">
-            <!-- Extra-wide invisible touch target for effortless finger dragging -->
+          <!-- Long Blue Rabbit Minute Hand ("Bella the Bunny") -->
+          <g id="minute-hand-group" style="transform-origin: 200px 200px; transition: filter 0.15s ease;">
             <line x1="200" y1="200" x2="200" y2="26" stroke="transparent" stroke-width="48" stroke-linecap="round"/>
-            <!-- Royal Blue Shaft from center hub to transparent lens -->
             <line x1="200" y1="210" x2="200" y2="73" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>
             <line x1="200" y1="210" x2="200" y2="73" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
-            <!-- Cute Bella the Blue Bunny Emblem Positioned on Shaft (r=68 from center) -->
             <g transform="translate(200, 132)">
               <ellipse cx="-4.5" cy="-10" rx="3.2" ry="9" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.8"/>
               <ellipse cx="4.5" cy="-10" rx="3.2" ry="9" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.8"/>
@@ -350,23 +360,18 @@
               <circle cx="2.8" cy="-1" r="1.5" fill="white"/>
               <circle cx="0" cy="2.2" r="1.6" fill="#F472B6"/>
             </g>
-            <!-- Crystal-Clear Transparent Oval Viewing Lens Centered at r=148 (y=52) Over 00-55 Minute Labels -->
             <g transform="translate(200, 52)">
               <ellipse cx="0" cy="0" rx="16" ry="21" fill="rgba(255, 255, 255, 0.04)" stroke="#2563EB" stroke-width="3.6"/>
               <ellipse cx="0" cy="0" rx="13.2" ry="18.2" fill="none" stroke="#93C5FD" stroke-width="1.2"/>
-              <!-- Precision Pointer Tip Pointing Directly at Exact 0-59 Minute Tick -->
               <polygon points="0,-29 -3.8,-21.5 3.8,-21.5" fill="#2563EB"/>
             </g>
           </g>
 
-          <!-- Short Red Turtle Hour Hand ("Toby the Turtle" with Crystal-Clear Transparent Circular Ring Tip) -->
-          <g id="hour-hand-group" style="transform-origin: 200px 200px;">
-            <!-- Extra-wide invisible touch target for effortless finger dragging -->
+          <!-- Short Red Turtle Hour Hand ("Toby the Turtle") -->
+          <g id="hour-hand-group" style="transform-origin: 200px 200px; transition: filter 0.15s ease;">
             <line x1="200" y1="200" x2="200" y2="62" stroke="transparent" stroke-width="52" stroke-linecap="round"/>
-            <!-- Crimson Shaft from center hub to transparent viewing ring -->
             <line x1="200" y1="206" x2="200" y2="106" stroke="#E11D48" stroke-width="10" stroke-linecap="round"/>
             <line x1="200" y1="206" x2="200" y2="106" stroke="#FB7185" stroke-width="3.5" stroke-linecap="round"/>
-            <!-- Cute Toby the Red Turtle Emblem Positioned on Shaft Near Hub (r=46 from center) -->
             <g transform="translate(200, 154)">
               <circle cx="0" cy="0" r="10.5" fill="#F43F5E" stroke="#9F1239" stroke-width="2.2"/>
               <circle cx="-3.3" cy="-1.8" r="1.6" fill="white"/>
@@ -375,11 +380,9 @@
               <circle cx="3.3" cy="-1.8" r="0.8" fill="#1E293B"/>
               <path d="M-3 2.8 Q0 5.6 3 2.8" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
             </g>
-            <!-- Crystal-Clear Transparent Circular Viewing Ring Centered at r=116 (y=84, radius=21px) Over 1-12 Hour Numbers -->
             <g transform="translate(200, 84)">
               <circle cx="0" cy="0" r="21" fill="rgba(255, 255, 255, 0.04)" stroke="#F43F5E" stroke-width="4"/>
               <circle cx="0" cy="0" r="17.8" fill="none" stroke="#FDA4AF" stroke-width="1.3"/>
-              <!-- Small Outer Pointer Triangle -->
               <polygon points="0,-29 -3.8,-21.5 3.8,-21.5" fill="#E11D48"/>
             </g>
           </g>
@@ -392,7 +395,6 @@
 
       <!-- Sleek Pill Bar Directly Below Clock: Digital Clock (HH:MM AM/PM) + AM/PM Toggle + Show -->
       <div class="mt-1.5 bg-white/95 backdrop-blur-md px-3 py-1 sm:py-1.5 rounded-full shadow-md border-2 border-amber-300 flex items-center justify-center gap-2 shrink-0 max-w-full">
-        <!-- Color-Coded Digital Clock Display -->
         <div id="digital-clock-badge" class="bg-slate-900 px-3 py-0.5 sm:py-1 rounded-full border-2 border-slate-700 shadow-inner flex items-center gap-1.5 shrink-0">
           <span id="digital-clock-display" class="digital-clock-digits font-display text-lg sm:text-2xl font-bold leading-none flex items-center">
             <span id="digital-hour" class="text-rose-400">7</span>
@@ -402,14 +404,12 @@
           <span id="digital-period" class="text-[10px] sm:text-xs font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 tracking-wide">AM</span>
         </div>
 
-        <!-- Interactive AM / PM Toggle Button -->
         <button id="btn-period-toggle" onclick="togglePeriod()" title="Switch between AM and PM"
           class="btn-jelly bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 px-2.5 py-1 rounded-full font-extrabold text-[11px] sm:text-xs flex items-center gap-1 shrink-0">
           <span id="period-icon" class="text-sm sm:text-base">☀️</span>
           <span id="period-label">AM</span>
         </button>
 
-        <!-- Spoken Words & Optional Show Toggle -->
         <div class="flex items-center gap-1.5 min-w-0">
           <span id="readout-text" class="font-display text-xs sm:text-sm font-bold text-slate-700 truncate">7 o'clock</span>
           <button id="btn-digital-peek" onclick="toggleDigitalPeek()" title="Show Digital Numbers"
@@ -470,10 +470,22 @@
           </div>
         </div>
 
+        <!-- ECE Enhancement #3: Montessori 2-Step Live Self-Correction Checklist (Modes 2 & 3) -->
+        <div id="live-checklist" class="hidden grid grid-cols-2 gap-1.5">
+          <div id="check-step-minute" class="flex items-center justify-center gap-1 px-2 py-1 rounded-xl border-2 border-blue-200 bg-blue-50 text-blue-800 text-[10px] sm:text-xs font-extrabold transition-all">
+            <span id="check-minute-icon">⬜</span>
+            <span id="check-minute-text" class="truncate">1. Bella on 12 (00)</span>
+          </div>
+          <div id="check-step-hour" class="flex items-center justify-center gap-1 px-2 py-1 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-800 text-[10px] sm:text-xs font-extrabold transition-all">
+            <span id="check-hour-icon">⬜</span>
+            <span id="check-hour-text" class="truncate">2. Toby on 7</span>
+          </div>
+        </div>
+
         <!-- Helpful Visual Tip Strip -->
-        <div class="bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-bold text-sky-900 flex items-center gap-1.5">
+        <div id="tip-strip" class="bg-sky-50 border border-sky-200 rounded-xl px-2.5 py-1 text-[11px] sm:text-xs font-bold text-sky-900 flex items-center gap-1.5">
           <span class="text-sm shrink-0">✨</span>
-          <span id="tip-text" class="leading-tight">Bella Bunny at 12 = O'Clock. Bella Bunny at 6 = Half-Past!</span>
+          <span id="tip-text" class="leading-tight">Bella Bunny at 12 (00) = O'Clock. Bella Bunny at 6 (30) = Half-Past!</span>
         </div>
 
         <!-- Mode 1 Controls: Quick Daily Routine Jump Buttons -->
@@ -533,23 +545,23 @@
       <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-slate-700 text-xs sm:text-sm leading-relaxed" style="touch-action: pan-y;">
         <div class="bg-rose-50 p-3.5 rounded-2xl border border-rose-200">
           <h4 class="font-extrabold text-rose-700 text-sm sm:text-base flex items-center gap-1.5">
-            <span>🎨</span> 1. Piaget's Concrete Visual Coding
+            <span>🏠</span> 1. "Toby's House" (Hour Zone) & Low-Clutter Dial
           </h4>
-          <p class="mt-1">At age 4, children think concretely rather than in abstract base-60 math. <strong>Toby the Red Turtle (short hand)</strong> matches the <strong>red digital hours</strong>, while <strong>Bella the Blue Bunny (long hand)</strong> matches the <strong>blue digital minutes</strong>. Transparent see-through lens tips let your child read the exact numbers directly underneath without visual clutter, and the <strong>Half-Past Pizza slice</strong> shows why "6" means halfway around the clock.</p>
+          <p class="mt-1">At age 4, children often misread <strong>7:30</strong> as 8:30 because the hour hand sits halfway between 7 and 8. The soft pink <strong>Hour Zone</strong> sector shows that Toby Turtle is still inside <strong>"7's house"</strong> until he reaches 8. Meanwhile, bold <strong>00</strong> and <strong>30</strong> badges reduce visual clutter so young eyes anchor immediately on O'Clock and Half-Past.</p>
         </div>
 
         <div class="bg-sky-50 p-3.5 rounded-2xl border border-sky-200">
           <h4 class="font-extrabold text-sky-700 text-sm sm:text-base flex items-center gap-1.5">
-            <span>🪜</span> 2. Vygotsky's Zone of Proximal Development & Fading Hints
+            <span>🪜</span> 2. Vygotsky's Scaffolding & Smart Distractors
           </h4>
-          <p class="mt-1">Children build confidence step by step: <strong>1. Explore ➔ 2. O'Clock ➔ 3. Half-Past ➔ 4. Mr. Wolf</strong>. Glowing target rings guide small hands at first; once your child grows confident, tap <strong>"💡 Hints: Off"</strong> in the top bar to fade the scaffolding for independent mastery.</p>
+          <p class="mt-1">Children build confidence step by step: <strong>1. Explore ➔ 2. O'Clock ➔ 3. Half-Past ➔ 4. Mr. Wolf</strong>. In Mr. Wolf, the 3 choices intentionally test both minute reading (e.g., 7:30 vs 7:00) and the half-past hour-hand rule (7:30 vs 8:30). Tap <strong>"💡 Hints: Off"</strong> to fade visual guides for independent mastery.</p>
         </div>
 
         <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
           <h4 class="font-extrabold text-emerald-700 text-sm sm:text-base flex items-center gap-1.5">
-            <span>🖐️</span> 3. Montessori Self-Correcting Tactile Manipulation
+            <span>🖐️</span> 3. Montessori Live 2-Step Self-Correction
           </h4>
-          <p class="mt-1">Dragging the hands with mechanical tick sounds, switching between <strong>☀️ AM</strong> and <strong>☀️ / 🌅 / 🌙 PM</strong>, and watching the sky transition through bright daytime sun, warm sunset, and starry moon anchors clock reading to real daily routines like breakfast, lunch, sunset walks, and bedtime.</p>
+          <p class="mt-1">Tapping a number only moves Toby Turtle so your child still practices dragging Bella Bunny. As each hand lands in the right spot, the <strong>2-step live checklist</strong> turns green with a gentle chime—giving immediate, frustration-free self-correction.</p>
         </div>
 
         <div class="bg-purple-50 p-3.5 rounded-2xl border border-purple-200">
@@ -557,8 +569,8 @@
             <span>💬</span> 4. Practical Parent Conversation Prompts
           </h4>
           <ul class="list-disc list-inside mt-1 space-y-1 text-slate-700">
-            <li>"Look through Bella Bunny's window—she is right on <strong>00 (12)</strong>! Which number is inside Toby Turtle's red circle?"</li>
-            <li>"Half a pizza! Bella Bunny walked down to <strong>30 (6)</strong>. Which number did Toby Turtle just walk past?"</li>
+            <li>"Look at the pink pizza slice—Toby Turtle is still inside <strong>7's house</strong>, so it's half past 7!"</li>
+            <li>"Let's check Step 1: Did Bella Bunny hop onto the blue <strong>00</strong> or orange <strong>30</strong> badge?"</li>
             <li>"Is 12:00 <strong>PM</strong> lunchtime under the bright sun, or 7:00 <strong>PM</strong> dinner under the moon?"</li>
           </ul>
         </div>
@@ -575,7 +587,7 @@
   <script>
     /**
      * ============================================================================
-     * Kids Clock Adventure
+     * Kids Clock Adventure (ECE Enhanced)
      * Complete Self-Contained HTML5 Interactive Educational Clock Game
      * ============================================================================
      */
@@ -598,7 +610,9 @@
       currentPromptText: "7 o'clock in the morning! Yummy breakfast! Drag Toby Turtle or Bella Bunny to explore!",
       wolfAnswered: false,
       taskSolved: false,
-      digitalPeek: false
+      digitalPeek: false,
+      stepMinuteDone: false,    // Tracks Montessori live checklist chimes
+      stepHourDone: false
     };
 
     // Complete 24-Hour Child-Friendly Daily Routines for Both AM and PM
@@ -772,18 +786,18 @@
       }
     }
 
-    // Build SVG Clock Face: 60 Minute Ticks + 00-55 Ring + 1-12 Hour Numbers
+    // Build SVG Clock Face: ECE Enhancement #5 (Reduced Visual Cognitive Load on Outer Ring)
     function buildClockMarkings() {
       const container = document.getElementById('clock-markings');
       container.innerHTML = '';
 
-      // 1. All 60 minute tick marks around the outer perimeter (r = 166 to 176)
+      // 1. All 60 minute tick marks around the outer perimeter
       for (let i = 0; i < 60; i++) {
         const angle = (i * 6) * (Math.PI / 180);
         const isFiveMinMark = i % 5 === 0;
         const isCardinalMark = i === 0 || i === 30;
         const rOuter = 176;
-        const rInner = isFiveMinMark ? 163 : 168;
+        const rInner = isFiveMinMark ? 163 : 169;
         const x1 = 200 + rInner * Math.sin(angle);
         const y1 = 200 - rInner * Math.cos(angle);
         const x2 = 200 + rOuter * Math.sin(angle);
@@ -794,27 +808,50 @@
         line.setAttribute('y1', y1);
         line.setAttribute('x2', x2);
         line.setAttribute('y2', y2);
-        line.setAttribute('stroke', isCardinalMark ? '#2563EB' : (isFiveMinMark ? '#D97706' : '#475569'));
-        line.setAttribute('stroke-width', isFiveMinMark ? '4' : '1.9');
+        line.setAttribute('stroke', isCardinalMark ? '#2563EB' : (isFiveMinMark ? '#D97706' : '#64748B'));
+        line.setAttribute('stroke-width', isCardinalMark ? '4.5' : (isFiveMinMark ? '3.5' : '1.6'));
+        line.setAttribute('opacity', isFiveMinMark ? '1' : '0.65');
         line.setAttribute('stroke-linecap', 'round');
         container.appendChild(line);
 
-        // 2. Outer ring of 5-minute interval numbers ("00" to "55") at r = 148
+        // 2. Outer ring of 5-minute labels: Bold high-contrast badges for 00 & 30, soft low-opacity for others
         if (isFiveMinMark) {
           const rLabel = 148;
           const lx = 200 + rLabel * Math.sin(angle);
           const ly = 200 - rLabel * Math.cos(angle);
           const minLabel = i === 0 ? '00' : (i < 10 ? `0${i}` : `${i}`);
 
-          const mText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          mText.setAttribute('x', lx);
-          mText.setAttribute('y', ly + 3.8);
-          mText.setAttribute('text-anchor', 'middle');
-          mText.setAttribute('font-size', isCardinalMark ? '11.5' : '10.5');
-          mText.setAttribute('font-weight', '800');
-          mText.setAttribute('fill', i === 0 ? '#1D4ED8' : (i === 30 ? '#EA580C' : '#3B82F6'));
-          mText.textContent = minLabel;
-          container.appendChild(mText);
+          if (isCardinalMark) {
+            const badge = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            badge.setAttribute('cx', lx);
+            badge.setAttribute('cy', ly);
+            badge.setAttribute('r', '11.5');
+            badge.setAttribute('fill', i === 0 ? '#2563EB' : '#EA580C');
+            badge.setAttribute('stroke', '#FFFFFF');
+            badge.setAttribute('stroke-width', '1.8');
+            container.appendChild(badge);
+
+            const mText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            mText.setAttribute('x', lx);
+            mText.setAttribute('y', ly + 4);
+            mText.setAttribute('text-anchor', 'middle');
+            mText.setAttribute('font-size', '11.5');
+            mText.setAttribute('font-weight', '900');
+            mText.setAttribute('fill', '#FFFFFF');
+            mText.textContent = minLabel;
+            container.appendChild(mText);
+          } else {
+            const mText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            mText.setAttribute('x', lx);
+            mText.setAttribute('y', ly + 3.8);
+            mText.setAttribute('text-anchor', 'middle');
+            mText.setAttribute('font-size', '10');
+            mText.setAttribute('font-weight', '800');
+            mText.setAttribute('fill', '#3B82F6');
+            mText.setAttribute('opacity', '0.32');
+            mText.textContent = minLabel;
+            container.appendChild(mText);
+          }
         }
       }
 
@@ -863,6 +900,7 @@
       }
     }
 
+    // ECE Enhancement #2: True Two-Hand Motor Coordination on Number Tap
     function onNumberTap(num) {
       if (state.mode === 'wolf') return;
       initAudio();
@@ -879,14 +917,92 @@
         const msg = `${num} o'clock ${phaseWord}! ${routine.title}`;
         state.currentPromptText = msg;
         speakText(msg);
-      } else if (state.mode === 'oclock') {
+      } else if (state.mode === 'oclock' || state.mode === 'halfpast') {
+        // ONLY move Toby Turtle (hour hand); do NOT auto-snap Bella Bunny (minute hand)
         state.hour = num;
-        state.minute = 0;
         updateClockDisplay();
-      } else if (state.mode === 'halfpast') {
-        state.hour = num;
-        state.minute = 30;
-        updateClockDisplay();
+      }
+    }
+
+    // ECE Enhancement #1: Update "Hour Zone" (Toby's House) 30-Degree Sector
+    function updateHourZoneLayer() {
+      const zoneLayer = document.getElementById('hour-zone-layer');
+      const zonePath = document.getElementById('hour-zone-path');
+
+      const shouldShow = state.hintEnabled && (
+        state.mode === 'halfpast' ||
+        (state.minute >= 15 && state.minute <= 45)
+      );
+
+      if (!shouldShow) {
+        zoneLayer.style.opacity = '0';
+        return;
+      }
+
+      const hIndex = state.hour % 12;
+      const startDeg = hIndex * 30;
+      const endDeg = (hIndex + 1) * 30;
+      const r = 136;
+
+      const a1 = startDeg * (Math.PI / 180);
+      const a2 = endDeg * (Math.PI / 180);
+      const x1 = 200 + r * Math.sin(a1);
+      const y1 = 200 - r * Math.cos(a1);
+      const x2 = 200 + r * Math.sin(a2);
+      const y2 = 200 - r * Math.cos(a2);
+
+      const d = `M 200 200 L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+      zonePath.setAttribute('d', d);
+      zoneLayer.style.opacity = '1';
+    }
+
+    // ECE Enhancement #3: Montessori 2-Step Live Self-Correction Checklist
+    function updateLiveChecklist(allowChime = true) {
+      const checklistEl = document.getElementById('live-checklist');
+      const isTaskMode = state.mode === 'oclock' || state.mode === 'halfpast';
+
+      if (!isTaskMode) {
+        checklistEl.classList.add('hidden');
+        return;
+      }
+      checklistEl.classList.remove('hidden');
+
+      const isMinuteRight = Math.abs(state.minute - state.targetMinute) <= 2;
+      const isHourRight = state.hour === state.targetHour;
+
+      // Play soft chime when a step transitions from incomplete -> complete
+      if (allowChime && !state.taskSolved) {
+        if (isMinuteRight && !state.stepMinuteDone) playChimeSound();
+        if (isHourRight && !state.stepHourDone) playChimeSound();
+      }
+      state.stepMinuteDone = isMinuteRight;
+      state.stepHourDone = isHourRight;
+
+      const minBox = document.getElementById('check-step-minute');
+      const minIcon = document.getElementById('check-minute-icon');
+      const minText = document.getElementById('check-minute-text');
+      const targetMinLabel = state.targetMinute === 30 ? '6 (30)' : '12 (00)';
+      minText.textContent = `1. Bella on ${targetMinLabel}`;
+
+      if (isMinuteRight) {
+        minBox.className = 'flex items-center justify-center gap-1 px-2 py-1 rounded-xl border-2 border-emerald-400 bg-emerald-100 text-emerald-800 text-[10px] sm:text-xs font-extrabold transition-all shadow-sm';
+        minIcon.textContent = '✅';
+      } else {
+        minBox.className = 'flex items-center justify-center gap-1 px-2 py-1 rounded-xl border-2 border-blue-200 bg-blue-50 text-blue-800 text-[10px] sm:text-xs font-extrabold transition-all';
+        minIcon.textContent = '⬜';
+      }
+
+      const hourBox = document.getElementById('check-step-hour');
+      const hourIcon = document.getElementById('check-hour-icon');
+      const hourText = document.getElementById('check-hour-text');
+      hourText.textContent = `2. Toby on ${state.targetHour}`;
+
+      if (isHourRight) {
+        hourBox.className = 'flex items-center justify-center gap-1 px-2 py-1 rounded-xl border-2 border-emerald-400 bg-emerald-100 text-emerald-800 text-[10px] sm:text-xs font-extrabold transition-all shadow-sm';
+        hourIcon.textContent = '✅';
+      } else {
+        hourBox.className = 'flex items-center justify-center gap-1 px-2 py-1 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-800 text-[10px] sm:text-xs font-extrabold transition-all';
+        hourIcon.textContent = '⬜';
       }
     }
 
@@ -895,7 +1011,6 @@
       return periodMap[h] || periodMap[7];
     }
 
-    // Helper: Realistic 24-Hour Time-of-Day Phase (Morning, Noon/Afternoon, Sunset/Dusk, Night)
     function getDayPhaseInfo(h, period) {
       let hour24 = h % 12;
       if (period === 'PM') hour24 += 12;
@@ -995,16 +1110,18 @@
 
     function toggleDigitalPeek() {
       state.digitalPeek = !state.digitalPeek;
-      updateClockDisplay();
+      updateClockDisplay(false);
     }
 
-    function updateClockDisplay() {
+    function updateClockDisplay(allowChecklistChime = true) {
       const minuteAngle = state.minute * 6;
       const hourAngle = ((state.hour % 12) * 30) + (state.minute * 0.5);
 
       document.getElementById('minute-hand-group').style.transform = `rotate(${minuteAngle}deg)`;
       document.getElementById('hour-hand-group').style.transform = `rotate(${hourAngle}deg)`;
       updatePeriodButtonUI();
+      updateHourZoneLayer();
+      updateLiveChecklist(allowChecklistChime);
 
       const digitalHourEl = document.getElementById('digital-hour');
       const digitalMinEl = document.getElementById('digital-minute');
@@ -1050,7 +1167,6 @@
       body.classList.add(phaseInfo.skyClass);
 
       if (phaseInfo.phase === 'morning') {
-        // Rising Morning Sun (6:00 AM - 11:59 AM)
         cloud1.style.opacity = '0.88';
         cloud2.style.opacity = '0.78';
         celestial.style.top = '3.5rem';
@@ -1061,7 +1177,6 @@
             <path d="M44 55 Q50 61 56 55" stroke="#78350F" stroke-width="3" fill="none" stroke-linecap="round"/>
           </svg>`;
       } else if (phaseInfo.phase === 'afternoon') {
-        // High Bright Midday & Afternoon Sun (12:00 PM - 4:59 PM)
         cloud1.style.opacity = '0.9';
         cloud2.style.opacity = '0.82';
         celestial.style.top = '2.4rem';
@@ -1078,7 +1193,6 @@
             <path d="M43 55 Q50 62 57 55" stroke="#78350F" stroke-width="3" fill="none" stroke-linecap="round"/>
           </svg>`;
       } else if (phaseInfo.phase === 'sunset') {
-        // Warm Low Sunset / Dusk (5:00 PM - 6:59 PM)
         cloud1.style.opacity = '0.58';
         cloud2.style.opacity = '0.5';
         celestial.style.top = '6.5rem';
@@ -1097,7 +1211,6 @@
             <path d="M44 58 Q50 62 56 58" stroke="#7C2D12" stroke-width="2.8" fill="none" stroke-linecap="round"/>
           </svg>`;
       } else {
-        // Starry Night Sky with Crescent Moon (7:00 PM - 5:59 AM)
         cloud1.style.opacity = '0.16';
         cloud2.style.opacity = '0.14';
         celestial.style.top = '3rem';
@@ -1120,9 +1233,11 @@
       state.currentPromptText = `${formatTimeEnglish(state.hour, state.minute)} ${phaseWord}. ${routine.desc}`;
     }
 
-    // Smooth Pointer & Touch Dragging on the Clock Dial
+    // Smooth Pointer & Touch Dragging on the Clock Dial with Active Hand Glow
     function setupClockDragInteraction() {
       const svg = document.getElementById('clock-svg');
+      const hourGroup = document.getElementById('hour-hand-group');
+      const minuteGroup = document.getElementById('minute-hand-group');
 
       function getPointerAngle(clientX, clientY) {
         const rect = svg.getBoundingClientRect();
@@ -1153,6 +1268,11 @@
 
         const distRatio = getPointerDistanceRatio(e.clientX, e.clientY);
         state.activeHand = distRatio < 0.56 ? 'hour' : 'minute';
+
+        // ECE Enhancement #3: Visual Active Hand Glow
+        hourGroup.classList.toggle('hand-active-hour', state.activeHand === 'hour');
+        minuteGroup.classList.toggle('hand-active-minute', state.activeHand === 'minute');
+
         updateHandFromPointer(e.clientX, e.clientY);
       });
 
@@ -1165,6 +1285,8 @@
         if (!state.isDragging) return;
         state.isDragging = false;
         state.activeHand = null;
+        hourGroup.classList.remove('hand-active-hour');
+        minuteGroup.classList.remove('hand-active-minute');
         if (svg.releasePointerCapture && e.pointerId !== undefined) {
           try { svg.releasePointerCapture(e.pointerId); } catch (err) {}
         }
@@ -1189,7 +1311,6 @@
           }
         } else {
           let rawMin = Math.round(deg / 6) % 60;
-          // Gentle magnetic snap near 00 and 30 for 4-year-old motor control
           if (rawMin <= 4 || rawMin >= 56) rawMin = 0;
           else if (rawMin >= 26 && rawMin <= 34) rawMin = 30;
 
@@ -1249,18 +1370,18 @@
         document.getElementById('mode-badge').textContent = '🐢 1. Explore: Concrete Discovery';
         document.getElementById('tip-text').textContent = "Bella Bunny at 12 (00) = O'Clock. Bella Bunny at 6 (30) = Half-Past!";
         clearScaffoldHints();
-        updateClockDisplay();
+        updateClockDisplay(false);
       } else if (newMode === 'oclock') {
         document.getElementById('mode-badge').textContent = "⏰ 2. O'Clock Helper";
-        document.getElementById('tip-text').textContent = "Put Bella Bunny (Long) on 12 (00), and Toby Turtle (Short) on the hour!";
+        document.getElementById('tip-text').textContent = "Drag Bella Bunny to 00, then move Toby Turtle to the hour!";
         generateNewTask('oclock');
       } else if (newMode === 'halfpast') {
         document.getElementById('mode-badge').textContent = '🍕 3. Half-Past Pizza';
-        document.getElementById('tip-text').textContent = 'Half a pizza! Bella Bunny walks down to 6 (30), and Toby Turtle walks just past the hour!';
+        document.getElementById('tip-text').textContent = "Pink zone = Toby's House! Even halfway past, Toby is still in that hour!";
         generateNewTask('halfpast');
       } else if (newMode === 'wolf') {
         document.getElementById('mode-badge').textContent = "🐺 4. What's the Time, Mr. Wolf?";
-        document.getElementById('tip-text').textContent = 'Look through Toby Turtle for the red hour, and Bella Bunny for 00 or 30!';
+        document.getElementById('tip-text').textContent = 'Check which house Toby Turtle is in, and if Bella Bunny is on 00 or 30!';
         clearScaffoldHints();
         generateWolfRound();
       }
@@ -1282,6 +1403,8 @@
       fb.classList.add('hidden');
       state.taskSolved = false;
       state.digitalPeek = false;
+      state.stepMinuteDone = false;
+      state.stepHourDone = false;
 
       const childFriendlySlots = [
         { h: 6, p: 'AM' }, { h: 7, p: 'AM' }, { h: 8, p: 'AM' }, { h: 9, p: 'AM' }, { h: 10, p: 'AM' }, { h: 11, p: 'AM' },
@@ -1297,10 +1420,13 @@
       state.targetMinute = (taskType === 'halfpast') ? 30 : 0;
       state.targetPeriod = slot.p;
 
+      // Start both hands away from target so child actively practices moving BOTH hands
       state.hour = (slot.h + 3) % 12 || 12;
-      state.minute = 0;
+      state.minute = (taskType === 'oclock') ? 30 : 0;
+      state.lastTickStep = state.minute;
       state.period = slot.p;
-      updateClockDisplay();
+
+      updateClockDisplay(false);
       updatePizzaVisualVisibility();
 
       const routine = getCurrentRoutine(slot.h, slot.p);
@@ -1362,6 +1488,7 @@
       state.hintEnabled = !state.hintEnabled;
       document.getElementById('hint-label').textContent = state.hintEnabled ? 'Hints' : 'Off';
       updatePizzaVisualVisibility();
+      updateHourZoneLayer();
       if (state.hintEnabled) renderScaffoldHints();
       else clearScaffoldHints();
     }
@@ -1371,8 +1498,9 @@
       playChimeSound();
       state.hour = h;
       state.minute = m;
+      state.lastTickStep = m;
       if (p) state.period = p;
-      updateClockDisplay();
+      updateClockDisplay(false);
       const routine = getCurrentRoutine(h, state.period);
       const msg = m === 30 ? routine.halfTitle : routine.title;
       state.currentPromptText = `${msg}. ${routine.desc}`;
@@ -1392,7 +1520,7 @@
         state.taskSolved = true;
         state.stars += 1;
         document.getElementById('star-count').textContent = state.stars;
-        updateClockDisplay();
+        updateClockDisplay(false);
 
         const badge = document.getElementById('digital-clock-badge');
         badge.classList.remove('animate-pop');
@@ -1432,6 +1560,7 @@
       }
     }
 
+    // ECE Enhancement #4: Smart Pedagogical Distractors in Mode 4 (Mr. Wolf)
     function generateWolfRound() {
       state.wolfAnswered = false;
       state.digitalPeek = false;
@@ -1444,7 +1573,7 @@
       state.minute = wolfMinute;
       state.targetHour = wolfHour;
       state.targetMinute = wolfMinute;
-      updateClockDisplay();
+      updateClockDisplay(false);
       updatePizzaVisualVisibility();
 
       document.getElementById('scene-emoji').textContent = '🐺';
@@ -1455,19 +1584,17 @@
 
       const correctDigital = formatDigitalString(wolfHour, wolfMinute);
       const correctSpoken = formatTimeEnglish(wolfHour, wolfMinute);
-      const optionsMap = new Map();
-      optionsMap.set(correctDigital, { h: wolfHour, m: wolfMinute, digital: correctDigital });
 
-      while (optionsMap.size < 3) {
-        const randH = Math.floor(Math.random() * 12) + 1;
-        const randM = Math.random() < 0.5 ? 0 : 30;
-        const dig = formatDigitalString(randH, randM);
-        if (!optionsMap.has(dig)) {
-          optionsMap.set(dig, { h: randH, m: randM, digital: dig });
-        }
-      }
+      // Option A: Correct time (e.g., 7:30)
+      const optA = { h: wolfHour, m: wolfMinute, digital: correctDigital };
+      // Option B: Same hour, opposite minute (e.g., 7:00) -> tests Bella Bunny reading
+      const oppMin = wolfMinute === 0 ? 30 : 0;
+      const optB = { h: wolfHour, m: oppMin, digital: formatDigitalString(wolfHour, oppMin) };
+      // Option C: Next/adjacent hour, same minute (e.g., 8:30) -> tests classic half-past hour-hand misconception
+      const nextHour = (wolfHour % 12) + 1;
+      const optC = { h: nextHour, m: wolfMinute, digital: formatDigitalString(nextHour, wolfMinute) };
 
-      const optionsArray = Array.from(optionsMap.values()).sort(() => Math.random() - 0.5);
+      const optionsArray = [optA, optB, optC].sort(() => Math.random() - 0.5);
       const optionsContainer = document.getElementById('wolf-options');
       optionsContainer.innerHTML = '';
 
@@ -1491,7 +1618,7 @@
         state.wolfAnswered = true;
         state.stars += 1;
         document.getElementById('star-count').textContent = state.stars;
-        updateClockDisplay();
+        updateClockDisplay(false);
 
         const badge = document.getElementById('digital-clock-badge');
         badge.classList.remove('animate-pop');
@@ -1517,8 +1644,8 @@
         btnEl.classList.remove('bg-slate-900', 'hover:bg-slate-800');
         btnEl.classList.add('bg-slate-500', 'opacity-70');
         fb.classList.add('bg-amber-100', 'text-amber-900', 'border-2', 'border-amber-300', 'animate-wiggle');
-        fb.innerHTML = `🐺 Peek through Toby Turtle's red ring! It is near <strong>${state.targetHour}</strong>!`;
-        speakText(`Peek through Toby Turtle's red ring! It is near ${state.targetHour}!`);
+        fb.innerHTML = `🐺 Peek at Toby Turtle's pink house! He is in <strong>${state.targetHour}'s house</strong>!`;
+        speakText(`Peek at Toby Turtle's house! He is in ${state.targetHour}'s house!`);
       }
     }
 
@@ -1549,7 +1676,7 @@
       const autoDevice = window.innerWidth < 768 ? 'iphone' : 'ipad';
       setDeviceView(autoDevice);
       switchMode('explore');
-      updateClockDisplay();
+      updateClockDisplay(false);
     });
   </script>
 </body>
